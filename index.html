@@ -2405,7 +2405,9 @@
         }
 
         function isEligibleForArchive(item) {
-            return !!item && item.isArchived !== true && !item.restoredAt &&
+            // restoredAt hanya riwayat pemulihan, bukan pengecualian arsip permanen.
+            // JO hasil pemulihan tetap dapat diarsipkan kembali jika CLOSED dan H+1 telah lewat.
+            return !!item && item.isArchived !== true &&
                 isClosedForArchive(item) && isHPlusOnePassed(item);
         }
 
