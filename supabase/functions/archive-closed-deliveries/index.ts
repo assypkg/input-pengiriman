@@ -393,7 +393,6 @@ async function runScheduledArchive(context: SupabaseArchiveContext) {
     skippedAlreadyMarked: 0,
     skippedOpen: 0,
     skippedH1: 0,
-    skippedRestored: 0,
     failed: 0,
     dateWib: jakartaToday(),
     errors: [] as string[],
@@ -404,10 +403,8 @@ async function runScheduledArchive(context: SupabaseArchiveContext) {
     const group = candidates.slice(offset, offset + 10);
     const results = await Promise.all(group.map(async ({ name, id, record }) => {
       try {
-        // A manual restore is an explicit request to return this JO to the active list.
-        // Do not immediately re-archive it on the next scheduled cycle.
-        if (record.restoredAt) return "skippedRestored";
-
+        // restoredAt dipertahankan sebagai jejak audit, tetapi tidak memblokir arsip ulang.
+        // Pengarsipan tetap mensyaratkan CLOSED dan tanggal pengiriman telah melewati H+1.
         const remaining = remainingQty(record);
         if (!Number.isFinite(remaining)) {
           throw new Error("Nilai sisa/order/hasil tidak valid.");
@@ -453,7 +450,6 @@ async function runScheduledArchive(context: SupabaseArchiveContext) {
       else if (result === "alreadyArchived") summary.alreadyArchived++;
       else if (result === "skippedOpen") summary.skippedOpen++;
       else if (result === "skippedH1") summary.skippedH1++;
-      else if (result === "skippedRestored") summary.skippedRestored++;
       else if (typeof result === "object" && result && "failed" in result) {
         summary.failed++;
         if (summary.errors.length < 20) summary.errors.push(result.failed);
